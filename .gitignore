@@ -1,0 +1,8 @@
+# Local server inventory snapshots and in-progress collection files
+/inventory-*.md
+/.inventory.*
+
+# Local workspace configuration
+/.aws/
+/.agents/
+/.codex/
