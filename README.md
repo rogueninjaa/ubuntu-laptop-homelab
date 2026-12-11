@@ -45,6 +45,12 @@ Pi-hole forwards queries that need upstream resolution to Quad9. Its primary DNS
 
 Quad9 validates DNSSEC signatures for signed domains and does not retain end-user IP addresses in its DNS query logs. [Quad9 privacy policy](https://quad9.net/privacy/policy/)
 
+### Adult-content filtering
+
+On `child-titan`, Pi-hole uses [Steven Black’s pornography-only list](https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn-only/hosts) alongside its existing blocklist. It covers devices that use Pi-hole for DNS. To restore it, add the linked URL under **Lists** as a blocklist, assign it to the client groups to filter, and run **Tools → Update Gravity**.
+
+From a client, run `dig +short pornhub.com A` and `dig +short example.org A`. On this setup the blocked domain returns `0.0.0.0` and the ordinary domain returns public addresses. To undo the change, disable the pornography-only list and update gravity again.
+
 ## Shared storage with Samba
 
 I set up a Samba share called `games` for games I come back to during the holidays or summer. With a 100 Mbps internet connection, downloading a large game a second time can take hours. Keeping a copy on the server lets me free up space on my laptop between sessions and copy the files back over the LAN when I want to play again.
