@@ -8,10 +8,19 @@ I replaced the laptop’s hard drive with an HDD from another used laptop and se
 
 | Component | My setup |
 | --- | --- |
+| Laptop family | HP Laptop 15-da0xxx |
 | Operating system | Ubuntu 26.04.1 LTS |
-| CPU and memory | 2 logical CPUs and 3.3 GiB of RAM |
+| CPU | Intel Celeron N4000 with 2 cores and 2 threads. Base frequency is 1.10 GHz, with burst speeds up to 2.60 GHz. [Intel processor specifications](https://www.intel.com/content/www/us/en/products/sku/128988/intel-celeron-processor-n4000-4m-cache-up-to-2-60-ghz/specifications.html) |
+| Installed RAM | One 4 GB DDR4 module, rated and configured at 2400 MT/s. Ubuntu reported 3.3 GiB usable. |
+| RAM upgrade | HP specifies one physical memory slot and an 8 GB maximum for the Celeron version. To reach 8 GB, replace the existing module with one 8 GB DDR4-2400 laptop SO-DIMM. The firmware also lists an empty slot, which conflicts with HP’s board specification. [HP service guide, Memory](https://kaas.hpcloud.hp.com/pdf-public/pdf_12438675_en-US-1.pdf#page=12) |
 | Storage | 232.9 GiB HDD with an ext4 root filesystem |
 | Container runtime | Docker Engine |
+
+## Upgrade plans
+
+As of 5 December 2026, I plan to buy an SSD that I can later reuse in another server and defer the RAM upgrade. I want a more capable computer for my main server as my experiments grow, with space for high-capacity 3.5-inch hard drives. Once I have that machine, I plan to keep this laptop as an additional node. Its future role is still to be decided.
+
+My home internet connection is about 100 Mbit/s down and 20 Mbit/s up. For uploads from university to my home server, the relevant limits are cellular upload speed and my home's download speed. I have observed cellular speeds around 50 Mbit/s at university, though the upload rate needs to be confirmed separately. At a sustained 50 Mbit/s upload rate, the theoretical transfer ceiling would be 6.25 MB/s before overhead.
 
 ## Network layout
 
@@ -19,7 +28,7 @@ A single Ethernet cable runs from the living room to my room. An unmanaged switc
 
 ```text
 ISP router (living room)
-├── Ubuntu server (child-titan)
+├── Ubuntu server (child-titan, local DNS via Pi-hole)
 └── Ethernet to my room
     └── 100 Mbps unmanaged switch
         ├── Laptop
@@ -32,11 +41,21 @@ At first I let the router assign the server’s address. It kept the same IP eve
 
 I manually changed the DNS setting on each device in my home to use Pi-hole. When a device looks up an advertising domain on a blocklist, Pi-hole blocks that lookup. I use Pi-hole’s web interface to monitor DNS activity and see which requests it blocks. On the Ubuntu host, Pi-hole’s DNS service runs as `pihole-FTL.service`.
 
+Pi-hole forwards queries that need upstream resolution to Quad9. Its primary DNS address is `9.9.9.9` and its secondary DNS address is `149.112.112.112`. I chose Quad9 because it blocks known malicious domains, including those used for phishing or distributing malware. This adds upstream protection alongside Pi-hole’s local ad blocking. [Quad9 DNS services](https://quad9.net/service/service-addresses-and-features/)
+
+Quad9 validates DNSSEC signatures for signed domains and does not retain end-user IP addresses in its DNS query logs. [Quad9 privacy policy](https://quad9.net/privacy/policy/)
+
 ## Shared storage with Samba
 
 I set up a Samba share called `games` for games I come back to during the holidays or summer. With a 100 Mbps internet connection, downloading a large game a second time can take hours. Keeping a copy on the server lets me free up space on my laptop between sessions and copy the files back over the LAN when I want to play again.
 
 I open the share in my laptop’s file manager and copy files between the server and my local folders. These transfers go through the 100 Mbps switch in my room. My next hardware upgrade is a gigabit unmanaged switch so that this part of the network can carry larger file transfers at higher speeds.
+
+### Opening the games share away from home
+
+With the server online and my laptop connected to Tailscale, I can use the **Games (Tailscale)** bookmark in Ubuntu Files. To enter the address manually, I open Files, press **Ctrl+L**, enter `smb://100.72.79.76/games`, and press **Enter**. If prompted, I use the same Samba login I use at home.
+
+To verify remote uploads, connect the laptop to a phone hotspot using mobile data, open the share, and copy a small file into it. Reopen the file from the share to verify the transfer. This off-site test is pending.
 
 ## How I connect
 
@@ -49,4 +68,4 @@ I keep two SSH aliases on my laptop. Both connect to the same Ubuntu server.
 
 ## How I inventory the lab
 
-I use a [shell script](collect.sh) to collect a dated inventory over SSH. Each run records disk usage, network interfaces, listening ports, systemd services, and scheduled timers. I keep the snapshots locally so I can compare them after a change. For example, the inventory shows both how much space is available on the server when I’m planning a large transfer.
+On my laptop I run `sh ~/Documents/homelab/collect.sh` to save a dated inventory over SSH. The [script](collect.sh) reads the laptop model, processor, and firmware-reported memory module details alongside disk usage, network interfaces, listening ports, systemd services, and scheduled timers. I keep the snapshots locally so I can compare them after a change.
