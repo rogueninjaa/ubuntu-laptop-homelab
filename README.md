@@ -1,33 +1,46 @@
-# Ubuntu laptop homelab and SSH infrastructure audit
+# Ubuntu Laptop Homelab
 
-[![Offline audit checks](https://github.com/rogueninjaa/ubuntu-laptop-homelab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogueninjaa/ubuntu-laptop-homelab/actions/workflows/ci.yml)
+## Overview
 
-I turned an old HP laptop into a DNS and file server. When I started documenting it, I couldn’t remember every change I’d made. I built a small tool to answer two questions before and after maintenance. **What changed? What still needs attention?**
+I turned an old HP laptop into `child-titan`, my home DNS and file server. It filters DNS requests for devices at home and gives me somewhere to keep large games between semesters. I can free up space on my workstation without downloading everything again.
 
-- A POSIX shell launcher and Python standard library CLI collect hardware, storage, services, listeners and update information over SSH.
-- Validated JSON snapshots produce Markdown reports. I can compare against the last run or an approved baseline and check health against per-host rules.
-- I run the analysis on my workstation. The two-core server needs no permanent audit agent. Synthetic fixtures let me test failures without interrupting DNS at home.
+I also use the lab to learn Linux administration, networking and security. When I need a better way to manage the server, I write software to automate the work. This repository is my maintenance reference and a portfolio of the engineering projects I’m building as I prepare for a summer internship.
 
-## Try it offline
+## Current services
 
-From the checkout on Linux with Python 3.10+, run each command separately.
+| Technology | Purpose | Deployment status |
+| --- | --- | --- |
+| Pi-hole | Filter DNS requests and review blocked domains | Active on the server |
+| Quad9 | Resolve upstream DNS queries and block known malicious domains | In use as an external resolver |
+| Samba | Share files through the `games` folder in Ubuntu Files | Active on the LAN |
+| Tailscale | Reach the server privately when I’m away from home | In use for remote access |
+| OpenSSH | Administer Ubuntu over the LAN or Tailscale | Active on the server |
+| Docker | Container runtime for experiments | Installed, no application workloads |
+| Custom audit tool | Inventory the server and check for changes | Run on demand from the workstation over SSH |
 
-```sh
-python3 audit.py diff examples/before.json examples/after.json --config examples/config.json
-python3 audit.py health examples/after.json --config examples/config.json
-```
+## Hardware specifications
 
-The fictional server gains a TCP listener on port 8080, its root filesystem grows from 60% to 85%, and `demo.service` fails. Both commands exit **2** for a critical finding. [Walk through the output](docs/audit/quickstart.md).
+| Component | Configuration |
+| --- | --- |
+| Laptop | HP Laptop 15-da0xxx |
+| Hostname | `child-titan` |
+| Operating system | Ubuntu Server 26.04.1 LTS at the first live audit |
+| CPU | Intel Celeron N4000, 2 cores and 2 threads |
+| Memory | One 4 GB DDR4 module at 2400 MT/s |
+| Storage | Recovered 232.9 GiB HDD, ext4 root filesystem |
+| Ethernet | 1 Gbit/s negotiated with the ISP router |
+
+The Celeron model has a single memory slot according to HP, despite the firmware listing a spare. [Hardware notes and upgrade options](docs/hardware.md) explain why I’m prioritizing storage.
 
 ## Network
 
-Solid lines show physical links. Dotted arrows show selected application paths. The Tailscale path represents my workstation away from home.
+Solid lines show physical links. Dotted arrows show how services communicate. The remote workstation is the same machine away from home.
 
 ```mermaid
 flowchart TB
     subgraph server["child-titan · Ubuntu Server"]
         dns["Pi-hole"]
-        ssh["SSH"]
+        ssh["OpenSSH"]
         smb["Samba"]
     end
     router["ISP router"] ---|"1 Gbit/s negotiated"| server
@@ -37,25 +50,66 @@ flowchart TB
     ap ---|Wi-Fi| clients["Home clients"]
     clients -. DNS .-> dns
     dns -. upstream .-> quad["Quad9"]
-    pc -. audit .-> ssh
+    pc -. admin and audit .-> ssh
     pc -. files .-> smb
     away["Remote workstation"] -. Tailscale .-> ssh
-    away -. Tailscale .-> smb
+    away -. Tailscale upload test pending .-> smb
 ```
 
-**HP Laptop 15-da0xxx** · Celeron N4000 (2 cores) · 4 GB DDR4-2400 · recovered 232.9 GiB HDD · Ubuntu 26.04.1 LTS at capture. The gigabit server link is a negotiated rate. Wired workstation transfers still cross the slower switch.
+The server negotiated a gigabit link with the router, but wired transfers from my workstation still cross the **100 Mbit/s switch**. I haven’t benchmarked network throughput separately from Samba and the disk.
 
-## Verified results and limits
+## Engineering projects
 
-On 12 December 2026, **22 of 27** live probes returned data, five were unavailable and none reported an error. I reproduced the Markdown from JSON exactly. A second snapshot showed no drift in comparable readings, while health still warned about a pending reboot. **25 offline tests passed** during policy verification. [Read the case study](docs/case-studies/first-live-audit.md).
+### Linux server deployment
 
-UFW state and SMART health remain unknown. Docker is installed without application workloads. Snapshots can miss short outages. My next steps are a backup restore drill, a disk check and a measured maintenance window.
+I fitted a drive recovered from another laptop, installed Ubuntu Server and connected it directly to the router. I wrote a [maintenance checklist](UPDATES.md) around the services my household depends on, including how to check failed systemd units and test DNS and file access after a reboot.
+
+### DNS filtering and shared storage
+
+I reserved a LAN address for the server and configured each home device to use Pi-hole. I verified filtering by comparing a blocked domain with an ordinary lookup. For file sharing, I configured Samba so I can move games between the server and my workstation using the file manager. [Network setup and verification](docs/networking.md)
+
+### Remote administration
+
+I use two SSH aliases for the same server, one for the LAN and one for Tailscale. I also set up a Tailscale bookmark for the Samba share. I still need to [verify an upload over mobile data](docs/networking.md#opening-the-games-share-away-from-home).
+
+### Infrastructure auditing
+
+[![Offline audit checks](https://github.com/rogueninjaa/ubuntu-laptop-homelab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogueninjaa/ubuntu-laptop-homelab/actions/workflows/ci.yml)
+
+I built a command-line tool using POSIX shell and the Python standard library. It runs read-only probes over SSH without a permanent server agent. I keep validated JSON snapshots private, regenerate Markdown reports and compare services, listeners and storage against the previous run or an approved baseline.
+
+**First live audit, 12 December 2026.** Of 27 probes, 22 returned data, five were unavailable and none reported an error. The regenerated Markdown matched byte for byte. Two snapshots showed no drift in comparable readings, yet both flagged a pending reboot. That’s why I evaluate health separately from changes.
+
+The CI badge covers the audit tool’s offline checks. All 25 tests passed during policy verification.
+
+**Try it offline** from the repository root on Linux with Python 3.10+. Run each command separately.
+
+```sh
+python3 audit.py diff examples/before.json examples/after.json --config examples/config.json
+python3 audit.py health examples/after.json --config examples/config.json
+```
+
+The fictional server gains a TCP listener on port 8080, its root filesystem usage rises from 60% to 85%, and `demo.service` fails. Both commands exit **2** for a critical finding. [Walk through the output](docs/audit/quickstart.md).
+
+[Audit guide](AUDIT.md) · [First live audit case study](docs/case-studies/first-live-audit.md)
+
+## Current limitations
+
+- Two cores and 4 GB of RAM limit concurrent experiments. The 100 Mbit/s switch limits wired transfers.
+- I haven’t verified SMART health on the recovered HDD or completed a backup restore drill.
+- I haven’t intentionally configured a host firewall. The audit account couldn’t read UFW status, so the effective policy remains unknown.
+- Snapshots can miss short outages. The timer and notification examples still need deployment testing.
+
+## Roadmap
+
+Next I want to test backup restoration, inspect the disk and firewall, and benchmark transfers before replacing the switch. Later experiments include Ansible, Forgejo, Prometheus and Grafana, and ESP32 telemetry over MQTT. [Full learning roadmap](ROADMAP.md)
 
 ## Documentation
 
 | Goal | Guide |
 | --- | --- |
-| Run or explain the tool | [Command reference](AUDIT.md) · [Architecture and trade-offs](docs/audit/architecture.md) · [Rules](docs/audit/configuration.md) |
 | Reproduce the setup | [Hardware history](docs/hardware.md) · [Networking, DNS and Samba](docs/networking.md) |
-| Maintain the server | [Update checklist](UPDATES.md) · [Security model](docs/security/security-model.md) · [Firewall proposal](docs/security/firewall.md) |
+| Maintain the server | [Update checklist](UPDATES.md) · [Disk health](docs/operations/disk-health.md) |
+| Review security | [Security model](docs/security/security-model.md) · [Firewall proposal](docs/security/firewall.md) |
+| Run or explain the tool | [Command reference](AUDIT.md) · [Architecture and trade-offs](docs/audit/architecture.md) · [Rules](docs/audit/configuration.md) |
 | Follow the project | [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) |
