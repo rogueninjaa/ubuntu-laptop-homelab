@@ -1,5 +1,16 @@
 # My Ubuntu homelab
 
+I built a read-only audit tool to answer two questions about this server. What changed since the last inventory, and which services need attention right now? It collects a snapshot over SSH, checks it against per-host settings, and produces Markdown or JSON. The examples run offline with Python 3.10+.
+
+```sh
+python3 audit.py diff examples/before.json examples/after.json
+python3 audit.py health examples/after.json --config examples/config.json
+```
+
+Both examples intentionally return exit code 2. The fictional server has a failed service. See the [audit guide](AUDIT.md) for a walkthrough, architecture, JSON schema, rules, testing, and optional scheduling. The [update checklist](UPDATES.md) covers routine maintenance.
+
+## The lab
+
 I turned an old laptop into an Ubuntu server to filter DNS requests with Pi-hole and share files over my home network with Samba. I manage the server, `child-titan`, over SSH from my laptop.
 
 ## Building the server
@@ -14,7 +25,8 @@ I replaced the laptop’s hard drive with an HDD from another used laptop and se
 | Installed RAM | One 4 GB DDR4 module, rated and configured at 2400 MT/s. Ubuntu reported 3.3 GiB usable. |
 | RAM upgrade | HP specifies one physical memory slot and an 8 GB maximum for the Celeron version. To reach 8 GB, replace the existing module with one 8 GB DDR4-2400 laptop SO-DIMM. The firmware also lists an empty slot, which conflicts with HP’s board specification. [HP service guide, Memory](https://kaas.hpcloud.hp.com/pdf-public/pdf_12438675_en-US-1.pdf#page=12) |
 | Storage | 232.9 GiB HDD with an ext4 root filesystem |
-| Container runtime | Docker Engine |
+| Docker | The engine was running during the audit. I don’t currently run any applications in Docker. |
+| Host firewall | I haven’t configured a host firewall. The collector lacked permission to verify UFW’s state. |
 
 ## Upgrade plans
 
@@ -59,7 +71,7 @@ I open the share in my laptop’s file manager and copy files between the server
 
 ### Opening the games share away from home
 
-With the server online and my laptop connected to Tailscale, I can use the **Games (Tailscale)** bookmark in Ubuntu Files. To enter the address manually, I open Files, press **Ctrl+L**, enter `smb://100.72.79.76/games`, and press **Enter**. If prompted, I use the same Samba login I use at home.
+With the server online and my laptop connected to Tailscale, I can use the **Games (Tailscale)** bookmark in Ubuntu Files. To enter the address manually, I open Files, press **Ctrl+L**, enter `smb://SERVER_TAILSCALE_IP/games`, and press **Enter**. I substitute the server’s address from Tailscale for `SERVER_TAILSCALE_IP`. If prompted, I use the same Samba login I use at home.
 
 To verify remote uploads, connect the laptop to a phone hotspot using mobile data, open the share, and copy a small file into it. Reopen the file from the share to verify the transfer. This off-site test is pending.
 

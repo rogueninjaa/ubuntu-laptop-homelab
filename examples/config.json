@@ -1,0 +1,41 @@
+{
+  "hosts": {
+    "demo": {
+      "services": [
+        "ssh.service",
+        "demo.service"
+      ],
+      "containers": [
+        "web"
+      ],
+      "disk_growth": 10,
+      "disk_warning": 80,
+      "disk_critical": 95,
+      "memory_min_mib": 512,
+      "dns": true,
+      "retention": 14,
+      "severity": {
+        "port_opened": "warning"
+      }
+    },
+    "myserver": {
+      "services": [
+        "ssh.service",
+        "pihole-FTL.service",
+        "smbd.service",
+        "tailscaled.service"
+      ],
+      "containers": [],
+      "retention": 14,
+      "probes": {
+        "podman": "disabled",
+        "docker": "optional",
+        "compose": "optional",
+        "firewall": "optional",
+        "smart": "optional",
+        "updates": "required",
+        "kernel": "required"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Read-only homelab check
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Documents/homelab
+ExecStart=/usr/bin/python3 audit.py check --host myserver --config private/config.json --batch
+UMask=0077
+SuccessExitStatus=1 2
+TimeoutStartSec=150
+StandardOutput=null

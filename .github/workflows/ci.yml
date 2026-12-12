@@ -1,0 +1,15 @@
+name: Offline audit checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: shellcheck -s sh collect.sh
+      - run: python3 -m tabnanny audit.py inventory.py rules.py probe.py tests
+      - run: python3 -m compileall -q audit.py inventory.py rules.py probe.py tests
+      - run: python3 -m unittest discover -s tests -v

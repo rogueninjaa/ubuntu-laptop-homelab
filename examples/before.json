@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "host": "demo",
+  "hostname": "lab-box",
+  "collected_at": "2026-01-01T12:00:00Z",
+  "probes": {
+    "ssh": {"status": "ok", "data": true},
+    "os": {
+      "status": "ok",
+      "data": "Ubuntu 24.04 LTS"
+    },
+    "kernel": {
+      "status": "ok",
+      "data": "6.8.0-demo"
+    },
+    "architecture": {
+      "status": "ok",
+      "data": "x86_64"
+    },
+    "model": {
+      "status": "ok",
+      "data": "Example machine"
+    },
+    "processor": {
+      "status": "ok",
+      "data": {
+        "model": "Example CPU",
+        "logical": 2,
+        "threads_per_core": 1,
+        "cores_per_socket": 2
+      }
+    },
+    "modules": {
+      "status": "ok",
+      "data": {
+        "MEMORY_DEVICE_0_SIZE": "4294967296",
+        "MEMORY_DEVICE_0_TYPE": "DDR4",
+        "MEMORY_DEVICE_0_CONFIGURED_SPEED_MTS": "2400"
+      }
+    },
+    "cpu_percent": {
+      "status": "ok",
+      "data": 7
+    },
+    "memory": {
+      "status": "ok",
+      "data": {
+        "total": 4294967296,
+        "available": 2147483648,
+        "swap_total": 1073741824,
+        "swap_free": 1073741824
+      }
+    },
+    "uptime_seconds": {
+      "status": "ok",
+      "data": 36000
+    },
+    "load": {
+      "status": "ok",
+      "data": [
+        0.15,
+        0.1,
+        0.2
+      ]
+    },
+    "disks": {
+      "status": "ok",
+      "data": [
+        {
+          "name": "vda",
+          "type": "disk",
+          "size": 107374182400,
+          "fstype": "ext4",
+          "mountpoint": "/"
+        }
+      ]
+    },
+    "filesystems": {
+      "status": "ok",
+      "data": [
+        {
+          "mount": "/",
+          "size": 107374182400,
+          "used": 64424509440,
+          "available": 42949672960,
+          "percent": 60
+        }
+      ]
+    },
+    "interfaces": {
+      "status": "ok",
+      "data": [
+        {
+          "name": "eth0",
+          "state": "UP",
+          "addresses": [
+            "192.0.2.15/24"
+          ],
+          "speed_mbps": 1000
+        }
+      ]
+    },
+    "listeners": {
+      "status": "ok",
+      "data": [
+        {
+          "protocol": "tcp",
+          "address": "0.0.0.0",
+          "port": 22,
+          "processes": []
+        }
+      ]
+    },
+    "services": {
+      "status": "ok",
+      "data": {
+        "running": [
+          "ssh.service",
+          "demo.service"
+        ],
+        "failed": []
+      }
+    },
+    "installed_services": {
+      "status": "ok",
+      "data": [
+        "demo.service",
+        "ssh.service"
+      ]
+    },
+    "timers": {
+      "status": "ok",
+      "data": []
+    },
+    "docker": {
+      "status": "ok",
+      "data": [
+        {
+          "name": "web",
+          "image": "example:v1",
+          "state": "running",
+          "status": "Up 1 hour",
+          "ports": [
+            "127.0.0.1:8080->80/tcp"
+          ]
+        }
+      ]
+    },
+    "compose": {
+      "status": "ok",
+      "data": []
+    },
+    "podman": {
+      "status": "ok",
+      "data": []
+    },
+    "updates": {
+      "status": "ok",
+      "data": []
+    },
+    "firewall": {
+      "status": "ok",
+      "data": {
+        "state": "active",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "ssh_failures_24h": {
+      "status": "ok",
+      "data": 0
+    },
+    "smart": {
+      "status": "ok",
+      "data": {
+        "vda": true
+      }
+    },
+    "reboot": {
+      "status": "ok",
+      "data": false
+    },
+    "dns": {
+      "status": "ok",
+      "data": true
+    }
+  }
+}
