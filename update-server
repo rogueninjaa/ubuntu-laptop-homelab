@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+host=${1:-myserver}
+case "$host" in
+    myserver|myserver-ts) ;;
+    *) echo "Usage: update-server [myserver|myserver-ts]" >&2; exit 1 ;;
+esac
+
+server() {
+    ssh -t -o StrictHostKeyChecking=yes -o ForwardAgent=no -o ClearAllForwardings=yes "$host" "$1"
+}
+
+echo "Checking $host. Confirm your backups and pause file transfers before installing."
+server 'set -e
+    df -h / /boot
+    df -i /
+    systemctl --failed --no-pager
+    sudo apt update --error-on=any
+    apt-mark showhold
+    apt -s upgrade'
+
+capture=$(./collect.sh "$host" --format json)
+echo "$capture"
+before=${capture#Inventory saved to }
+[[ -f "$before" ]] || { echo "Could not locate the baseline." >&2; exit 1; }
+python3 audit.py health "$before" || {
+    status=$?
+    if (( status != 1 )); then exit "$status"; fi
+    echo "Review the warnings above before continuing."
+}
+
+read -r -p "Proceed with the interactive upgrade on $host? [y/N] " answer
+[[ "$answer" == [yY] ]] || exit 0
+server 'set -e
+    sudo apt upgrade
+    sudo dpkg --audit
+    sudo apt-get check
+    systemctl --failed --no-pager
+    if [ -f /run/reboot-required ]; then
+        echo "Reboot requested. Schedule it when DNS and Samba can pause."
+    fi'
+echo "Check DNS and open a file on the games share from your laptop."
+python3 audit.py check --host "$host" --baseline "$before"

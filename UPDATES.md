@@ -1,5 +1,9 @@
 # Routine Ubuntu updates on child-titan
 
+From a laptop terminal, run `~/Documents/homelab/update-server` at home or append `myserver-ts` when away. Keep a second SSH session open, verify backups and pause Samba transfers. Review the package preview and health findings before typing `y`. Press Enter to stop there. SSH and sudo may prompt more than once.
+
+The helper captures a baseline, runs the interactive upgrade on approval and compares the resulting server state. Critical preflight findings or collection errors stop installation. Afterward, check DNS and Samba from the laptop. If a reboot is requested, follow [Verify the result](docs/operations/updates.md#verify-the-result) and use the printed JSON path for the post-reboot comparison.
+
 Use the [full maintenance procedure](docs/operations/updates.md) in order. Keep a workstation terminal for captures and a separate SSH session for server commands. Avoid changing firewall policy during the same window.
 
 ## Before updating
