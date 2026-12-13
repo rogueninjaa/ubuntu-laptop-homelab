@@ -26,7 +26,9 @@ From a client, run `dig +short pornhub.com A` and `dig +short example.org A`. On
 
 I set up a Samba share called `games` for games I come back to during the holidays or summer. With a 100 Mbps internet connection, downloading a large game a second time can take hours. Keeping a copy on the server lets me free up space on my laptop between sessions and copy the files back over the LAN when I want to play again.
 
-I open the share in my laptop’s file manager and copy files between the server and my local folders. These transfers go through the 100 Mbps switch in my room. My next hardware upgrade is a gigabit unmanaged switch so that this part of the network can carry larger file transfers at higher speeds.
+I open the share in my laptop’s file manager and copy files between the server and my local folders. The [HDD read benchmark](hardware.md#hdd-read-speed) suggests that a gigabit switch would speed up large copies from the server. If the workstation, cabling and router ports all support gigabit, the wired path’s theoretical ceiling rises from 12.5 to 125 MB/s. At that point the HDD, server CPU and Samba overhead could limit throughput.
+
+To measure the improvement, I’ll record the negotiated link speeds, run `iperf3` between the two machines and time the same large file transfer in each direction before and after replacing the switch. I’ll report reads and writes separately.
 
 ### Opening the games share away from home
 

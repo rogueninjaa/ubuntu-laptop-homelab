@@ -56,7 +56,7 @@ flowchart TB
     away -. Tailscale upload test pending .-> smb
 ```
 
-The server negotiated a gigabit link with the router, but wired transfers from my workstation still cross the **100 Mbit/s switch**. I haven’t benchmarked network throughput separately from Samba and the disk.
+The server negotiated a gigabit link with the router. The **100 Mbit/s switch** in my room caps wired transfers at 12.5 MB/s before overhead. The [HDD averaged about 89 MB/s in sequential reads](docs/hardware.md#hdd-read-speed), so replacing the switch should speed up large downloads from the Samba share.
 
 ## Engineering projects
 
