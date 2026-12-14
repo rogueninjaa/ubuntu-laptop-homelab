@@ -102,7 +102,7 @@ The fictional server gains a TCP listener on port 8080, its root filesystem usag
 
 ## Roadmap
 
-Next I want to test backup restoration, inspect the disk and firewall, and benchmark transfers before replacing the switch. Later experiments include Ansible, Forgejo, Prometheus and Grafana, and ESP32 telemetry over MQTT. [Full learning roadmap](ROADMAP.md)
+Next I want to test backup restoration, inspect the disk and firewall, and benchmark transfers before replacing the switch. Later experiments include Ansible, Forgejo, Prometheus and Grafana, and ESP32 telemetry over MQTT. [Full learning roadmap](ROADMAP.md) · [Manual monitoring projects](docs/operations/monitoring.md)
 
 ## Documentation
 

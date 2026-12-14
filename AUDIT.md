@@ -2,6 +2,8 @@
 
 I started with a shell script to collect evidence for my notes. Today I use `health` to ask what needs attention and `diff` to ask what changed. A service that failed yesterday and is still down today can produce a critical health finding and a quiet comparison.
 
+[Manual monitoring projects](docs/operations/monitoring.md) · [Deployment checklist](ROADMAP.md#3-security-and-reliability)
+
 ## Five-minute offline tour
 
 Start with the [synthetic walkthrough](docs/audit/quickstart.md). No server or credentials are needed.
