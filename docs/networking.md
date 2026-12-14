@@ -32,7 +32,9 @@ To measure the improvement, I’ll record the negotiated link speeds, run `iperf
 
 ### Opening the games share away from home
 
-With the server online and my laptop connected to Tailscale, I can use the **Games (Tailscale)** bookmark in Ubuntu Files. To enter the address manually, I open Files, press **Ctrl+L**, enter `smb://SERVER_TAILSCALE_IP/games`, and press **Enter**. I substitute the server’s address from Tailscale for `SERVER_TAILSCALE_IP`. If prompted, I use the same Samba login I use at home.
+At home I use **server-storage** in Ubuntu Files over the LAN. Both bookmarks open the same `games` share.
+
+With the server online and my laptop connected to Tailscale, I can use the **server-storage (Tailscale)** bookmark in Ubuntu Files. To enter the address manually, I open Files, press **Ctrl+L**, enter `smb://SERVER_TAILSCALE_IP/games`, and press **Enter**. I substitute the server’s address from Tailscale for `SERVER_TAILSCALE_IP`. If prompted, I use the same Samba login I use at home.
 
 To verify remote uploads, connect the laptop to a phone hotspot using mobile data, open the share, and copy a small file into it. Reopen the file from the share to verify the transfer. This off-site test is pending.
 
