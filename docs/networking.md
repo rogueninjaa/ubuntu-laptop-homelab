@@ -32,9 +32,18 @@ To measure the improvement, I’ll record the negotiated link speeds, run `iperf
 
 ### Opening the games share away from home
 
-At home I use **server-storage** in Ubuntu Files over the LAN. Both bookmarks open the same `games` share.
+At home I use **server-storage** in Ubuntu Files over the LAN. Both bookmarks use the `server-storage` alias. Files builds its Connected label from the share name and host. The original `games` path still works for older clients.
 
-With the server online and my laptop connected to Tailscale, I can use the **server-storage (Tailscale)** bookmark in Ubuntu Files. To enter the address manually, I open Files, press **Ctrl+L**, enter `smb://SERVER_TAILSCALE_IP/games`, and press **Enter**. I substitute the server’s address from Tailscale for `SERVER_TAILSCALE_IP`. If prompted, I use the same Samba login I use at home.
+To restore the alias, back up `/etc/samba/smb.conf` and add this section after the existing `[games]` definition.
+
+```ini
+[server-storage]
+    copy = games
+```
+
+Run `sudo testparm -s` and confirm both shares have the same path and access rules before running `sudo smbcontrol smbd reload-config`. Open `smb://SERVER_LAN_IP/server-storage/` in Files and check that the expected folders appear.
+
+With the server online and my laptop connected to Tailscale, I can use the **server-storage (Tailscale)** bookmark in Ubuntu Files. To enter the address manually, I open Files, press **Ctrl+L**, enter `smb://SERVER_TAILSCALE_IP/server-storage/`, and press **Enter**. I substitute the server’s address from Tailscale for `SERVER_TAILSCALE_IP`. If prompted, I use the same Samba login I use at home.
 
 To verify remote uploads, connect the laptop to a phone hotspot using mobile data, open the share, and copy a small file into it. Reopen the file from the share to verify the transfer. This off-site test is pending.
 
